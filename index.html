@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Forca - Worker Connect</title>
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root{
+      --bg:#eef7f5;
+      --card:#ffffff;
+      --dark:#0f172a;
+      --muted:#64748b;
+      --primary:#0f766e;
+      --primary2:#14b8a6;
+      --accent:#f59e0b;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --line:#e2e8f0;
+      --shadow:0 16px 35px rgba(15,23,42,.12);
+      --radius:24px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right,#cbfbf1 0,#eef7f5 34%,#f8fafc 100%);
+      color:var(--dark);
+      min-height:100vh;
+    }
+    .phone{
+      width:min(460px,100%);
+      margin:auto;
+      min-height:100vh;
+      background:linear-gradient(180deg,#f8ffff 0%,#f5faf9 60%,#eef7f5 100%);
+      position:relative;
+      overflow:hidden;
+      padding-bottom:92px;
+      box-shadow:0 0 0 1px rgba(15,23,42,.05);
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      padding:18px 18px 14px;
+      background:rgba(248,255,255,.86);
+      backdrop-filter: blur(14px);
+      border-bottom:1px solid rgba(226,232,240,.7);
+    }
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:48px;height:48px;border-radius:18px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      color:white;font-weight:900;display:grid;place-items:center;font-size:22px;
+      box-shadow:0 12px 25px rgba(20,184,166,.28);
+    }
+    .brand h1{margin:0;font-size:20px;line-height:1.1}
+    .brand span{font-size:12px;color:var(--muted)}
+    .pill{
+      border:none;border-radius:999px;padding:10px 12px;font-weight:800;
+      background:#ecfeff;color:#0e7490;display:flex;gap:6px;align-items:center;
+    }
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .back-btn{border:none;border-radius:999px;padding:10px 12px;font-weight:900;background:#fff;color:var(--primary);border:1px solid #99f6e4;box-shadow:0 6px 14px rgba(15,23,42,.08);cursor:pointer;white-space:nowrap}
+    .content{padding:18px;display:grid;gap:16px}
+    .hero{
+      background:linear-gradient(135deg,#0f766e,#14b8a6);
+      color:#fff;border-radius:32px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    }
+    .hero:before{content:"";position:absolute;inset:auto -38px -44px auto;width:145px;height:145px;border-radius:50%;background:rgba(255,255,255,.16)}
+    .hero h2{margin:0 0 8px;font-size:25px}
+    .hero p{margin:0;color:#d9fffb;font-size:14px;line-height:1.7;max-width:330px}
+    .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    .quick .box{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:13px}
+    .box strong{display:block;font-size:20px}.box small{color:#d9fffb}
+    .card{background:var(--card);border-radius:var(--radius);padding:17px;box-shadow:0 10px 28px rgba(15,23,42,.08);border:1px solid rgba(226,232,240,.75)}
+    .section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px}
+    .section-title h3{margin:0;font-size:18px}.section-title small{color:var(--muted);font-weight:700}
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .role{border:2px solid var(--line);border-radius:24px;padding:18px 12px;text-align:center;background:#fff;cursor:pointer;transition:.2s;min-height:136px}
+    .role.active{border-color:var(--primary2);background:#ecfdf5;box-shadow:0 10px 25px rgba(20,184,166,.15)}
+    .role .emoji{font-size:36px}.role strong{display:block;margin:8px 0 4px}.role small{color:var(--muted);line-height:1.5}
+    .btn{width:100%;border:none;border-radius:18px;padding:14px 16px;font-weight:900;font-size:15px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 12px 25px rgba(20,184,166,.23);cursor:pointer}
+    .btn.secondary{background:#f1f5f9;color:var(--dark);box-shadow:none}.btn.ghost{background:#fff;color:var(--primary);border:1px solid #99f6e4;box-shadow:none}.btn.warn{background:linear-gradient(135deg,#f97316,#f59e0b)}
+    .input,.select,textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:13px 14px;font:inherit;background:#fff;outline:none}.input:focus,.select:focus,textarea:focus{border-color:var(--primary2);box-shadow:0 0 0 4px rgba(20,184,166,.12)}
+    textarea{min-height:94px;resize:none}.form-grid{display:grid;gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:20px;padding:13px}.stat b{display:block;font-size:22px;color:var(--primary)}.stat span{font-size:12px;color:var(--muted);font-weight:700}
+    .job{border:1px solid var(--line);border-radius:22px;padding:14px;background:#fff;display:grid;gap:10px}.job-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.job h4{margin:0;font-size:17px}.salary{background:#fef3c7;color:#92400e;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:900;white-space:nowrap}.meta{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#f1f5f9;color:#475569;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700}.chip.green{background:#dcfce7;color:#166534}.chip.blue{background:#dbeafe;color:#1e40af}.job p{margin:0;color:#64748b;line-height:1.6;font-size:13px}.job-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .worker{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:20px;padding:12px;background:#fff}.avatar{width:48px;height:48px;border-radius:18px;background:linear-gradient(135deg,#14b8a6,#0891b2);display:grid;place-items:center;color:#fff;font-size:22px;flex:0 0 auto}.worker h4{margin:0 0 3px}.worker small{color:var(--muted)}.stars{color:#f59e0b;letter-spacing:1px;font-size:13px}
+    .chat-box{background:#f8fafc;border-radius:22px;padding:12px;display:grid;gap:10px;min-height:255px}.msg{max-width:82%;border-radius:18px;padding:10px 12px;font-size:14px;line-height:1.6}.msg.me{justify-self:end;background:#0f766e;color:#fff;border-bottom-right-radius:6px}.msg.other{justify-self:start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}.chat-input{display:grid;grid-template-columns:1fr 48px;gap:8px}.round{width:48px;height:48px;border:none;border-radius:16px;background:var(--primary);color:#fff;font-weight:900;font-size:18px}
+    .tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(460px,100%);background:rgba(255,255,255,.92);border-top:1px solid var(--line);backdrop-filter: blur(14px);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px 12px;z-index:25}.tab{border:none;background:transparent;border-radius:16px;padding:7px 3px;color:#64748b;font-weight:800;font-size:11px;display:grid;gap:2px;place-items:center}.tab span{font-size:20px}.tab.active{background:#ecfdf5;color:var(--primary)}
+    .page{display:none}.page.active{display:grid;gap:16px}.hidden{display:none!important}.empty{text-align:center;padding:24px;color:var(--muted)}
+    .progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress div{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:999px}.bar-row{display:grid;grid-template-columns:86px 1fr 48px;gap:9px;align-items:center;margin:10px 0}.bar-label{font-size:12px;color:var(--muted);font-weight:800}.badge{display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:900}.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(120px);background:#0f172a;color:#fff;padding:13px 16px;border-radius:16px;z-index:60;box-shadow:var(--shadow);transition:.3s;width:min(380px,calc(100% - 32px));text-align:center;font-weight:800}.toast.show{transform:translateX(-50%) translateY(0)}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.48);display:none;place-items:end center;z-index:50}.modal.show{display:grid}.sheet{width:min(460px,100%);background:#fff;border-radius:30px 30px 0 0;padding:18px;box-shadow:0 -20px 60px rgba(15,23,42,.25);display:grid;gap:12px;max-height:88vh;overflow:auto}.sheet-handle{width:52px;height:5px;background:#cbd5e1;border-radius:999px;margin:auto}.close{border:none;background:#f1f5f9;border-radius:14px;width:42px;height:42px;font-weight:900}.sheet-head{display:flex;align-items:center;justify-content:space-between}.sheet h3{margin:0}.rating-stars{display:flex;justify-content:center;gap:8px;direction:ltr}.rating-stars button{border:none;background:#f8fafc;border-radius:16px;font-size:28px;padding:8px;filter:grayscale(1);cursor:pointer}.rating-stars button.active{filter:none;background:#fef3c7}
+    .footer-note{text-align:center;color:#94a3b8;font-size:12px;padding:8px 0}.ltr{direction:ltr;text-align:left}
+    @media(min-width:720px){body{padding:20px}.phone{border-radius:36px;min-height:calc(100vh - 40px)}.tabs{border-radius:24px 24px 0 0;bottom:20px}.modal{place-items:center}.sheet{border-radius:30px;max-height:78vh}}
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">F</div>
+          <div><h1>Forca</h1><span>Worker Connect App</span></div>
+        </div>
+        <div class="header-actions">
+          <button class="back-btn hidden" id="backBtn" onclick="backToChoose()">↩ رجوع</button>
+          <button class="pill" id="rolePill" onclick="backToChoose()">👷 عامل</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <div id="onboarding" class="card">
+        <div class="section-title"><h3>ابدأ كـ</h3><small>اختار نوع حسابك</small></div>
+        <div class="role-grid">
+          <div class="role active" data-role="worker"><div class="emoji">👷</div><strong>عامل</strong><small>شوف شغل قريب وقدّم بسرعة</small></div>
+          <div class="role" data-role="employer"><div class="emoji">🏢</div><strong>صاحب عمل</strong><small>انشر شغل واختار العامل المناسب</small></div>
+        </div>
+        <div style="height:12px"></div>
+        <button class="btn" onclick="startApp()">دخول التطبيق</button>
+      </div>
+
+      <div class="hero">
+        <h2>Forca يوصّل العامل بصاحب الشغل في دقائق</h2>
+        <p>تطبيق موبايل يقلل البطالة المؤقتة من خلال وظائف قريبة، تقديم سريع، شات آمن، وتقييمات متبادلة.</p>
+        <div class="quick">
+          <div class="box"><strong>40%</strong><small>توفير في وقت التوظيف</small></div>
+          <div class="box"><strong>5-10 كم</strong><small>نطاق الوظائف القريبة</small></div>
+        </div>
+      </div>
+
+      <section id="home" class="page active">
+        <div class="card">
+          <div class="section-title"><h3>نتائج مرحلة البيتا</h3><small>Prototype Data</small></div>
+          <div class="stats">
+            <div class="stat"><b>92%</b><span>سهولة استخدام للعمال</span></div>
+            <div class="stat"><b>88%</b><span>نشر الوظائف بسرعة</span></div>
+            <div class="stat"><b>99.5%</b><span>Uptime</span></div>
+            <div class="stat"><b>35%</b><span>زيادة قبول الوظائف</span></div>
+          </div>
+        </div>
+
+        <div class="card" id="workerHomeCard">
+          <div class="section-title"><h3>وظائف قريبة منك</h3><small id="jobCount">0 وظائف</small></div>
+          <div class="form-grid">
+            <select class="select" id="categoryFilter" onchange="renderJobs()">
+              <option value="all">كل الفئات</option>
+              <option>كهرباء</option>
+              <option>سباكة</option>
+              <option>نجارة</option>
+              <option>بناء</option>
+              <option>سائق</option>
+              <option>نظافة</option>
+            </select>
+          </div>
+          <div style="height:12px"></div>
+          <div id="jobsList" class="form-grid"></div>
+        </div>
+
+        <div class="card hidden" id="employerHomeCard">
+          <div class="section-title"><h3>انشر وظيفة جديدة</h3><small>سريع ومباشر</small></div>
+          <div class="form-grid">
+            <input class="input" id="jobTitle" placeholder="مثال: مطلوب سباك لإصلاح حمام" />
+            <div class="two">
+              <select class="select" id="jobCategory"><option>سباكة</option><option>كهرباء</option><option>نجارة</option><option>بناء</option><option>سائق</option><option>نظافة</option></select>
+              <input class="input" id="jobSalary" placeholder="الأجر: 500ج" />
+            </div>
+            <div class="two">
+              <input class="input" id="jobDistance" placeholder="المسافة: 3 كم" />
+              <input class="input" id="jobTime" placeholder="الوقت: اليوم 4م" />
+            </div>
+            <textarea id="jobDesc" placeholder="اكتب وصف بسيط للوظيفة"></textarea>
+            <button class="btn" onclick="postJob()">نشر الوظيفة</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="jobs" class="page">
+        <div class="card">
+          <div class="section-title"><h3>كل الوظائف</h3><small>قريبة ومتاحة</small></div>
+          <div id="allJobsList" class="form-grid"></div>
+        </div>
+      </section>
+
+      <section id="workers" class="page">
+        <div class="card">
+          <div class="section-title"><h3>عمال موثوقين</h3><small>حسب التقييم</small></div>
+          <div id="workersList" class="form-grid"></div>
+        </div>
+      </section>
+
+      <section id="chat" class="page">
+        <div class="card">
+          <div class="section-title"><h3>الشات الآمن</h3><small>تواصل مباشر</small></div>
+          <div class="chat-box" id="chatBox">
+            <div class="msg other">أهلًا، الوظيفة لسه متاحة؟</div>
+            <div class="msg me">أيوه متاحة. تقدر تبدأ إمتى؟</div>
+            <div class="msg other">أقدر أبدأ النهارده بعد العصر.</div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="chat-input">
+            <input class="input" id="chatInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()" />
+            <button class="round" onclick="sendMsg()">➤</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile" class="page">
+        <div class="card">
+          <div class="section-title"><h3>الملف الشخصي</h3><span class="badge" id="profileBadge">👷 عامل</span></div>
+          <div class="worker">
+            <div class="avatar" id="profileAvatar">👷</div>
+            <div style="flex:1">
+              <h4 id="profileName">أحمد محمد</h4>
+              <small id="profileSkills">كهرباء - سباكة - أعمال يومية</small>
+              <div class="stars">★★★★★ 4.8</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>مؤشرات الثقة والكفاءة</h3><small>Dashboard</small></div>
+          <div class="bar-row"><div class="bar-label">سهولة</div><div class="progress"><div style="width:92%"></div></div><b>92%</b></div>
+          <div class="bar-row"><div class="bar-label">أداء</div><div class="progress"><div style="width:99.5%"></div></div><b>99.5%</b></div>
+          <div class="bar-row"><div class="bar-label">كفاءة</div><div class="progress"><div style="width:40%"></div></div><b>40%</b></div>
+          <div class="bar-row"><div class="bar-label">ثقة</div><div class="progress"><div style="width:35%"></div></div><b>35%</b></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>توصيات التطوير</h3><small>Next Steps</small></div>
+          <div class="meta">
+            <span class="chip green">📍 GPS للوظائف القريبة</span>
+            <span class="chip blue">🔔 إشعارات فورية</span>
+            <span class="chip">⭐ تحسين التقييم</span>
+            <span class="chip">🧰 فئات وظائف أكثر</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" onclick="go('home',this)"><span>🏠</span>الرئيسية</button>
+      <button class="tab" onclick="go('jobs',this)"><span>💼</span>الوظائف</button>
+      <button class="tab" onclick="go('workers',this)"><span>👥</span>العمال</button>
+      <button class="tab" onclick="go('chat',this)"><span>💬</span>الشات</button>
+      <button class="tab" onclick="go('profile',this)"><span>👤</span>حسابي</button>
+    </nav>
+  </main>
+
+  <div class="modal" id="jobModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3 id="modalTitle">تفاصيل الوظيفة</h3><button class="close" onclick="closeModal('jobModal')">×</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="ratingModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3>قيّم التجربة</h3><button class="close" onclick="closeModal('ratingModal')">×</button></div>
+      <p style="margin:0;color:#64748b;text-align:center">التقييم المتبادل يزيد الثقة ويخلي قبول الوظائف أسرع.</p>
+      <div class="rating-stars" id="stars">
+        <button onclick="rate(1)">⭐</button><button onclick="rate(2)">⭐</button><button onclick="rate(3)">⭐</button><button onclick="rate(4)">⭐</button><button onclick="rate(5)">⭐</button>
+      </div>
+      <button class="btn" onclick="submitRating()">حفظ التقييم</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم</div>
+
+  <script>
+    const initialJobs = [
+      {id:1,title:'مطلوب كهربائي لصيانة شقة',cat:'كهرباء',salary:'600ج',distance:'2.5 كم',time:'اليوم 5م',desc:'تغيير مفاتيح كهرباء وفحص بعض التوصيلات داخل الشقة.',employer:'م. خالد'},
+      {id:2,title:'مطلوب سباك لإصلاح تسريب',cat:'سباكة',salary:'450ج',distance:'4 كم',time:'غدًا 10ص',desc:'إصلاح تسريب تحت الحوض وتركيب محبس جديد.',employer:'أستاذة منى'},
+      {id:3,title:'عمال بناء ليوم واحد',cat:'بناء',salary:'350ج/يوم',distance:'7 كم',time:'غدًا 8ص',desc:'مساعدة في نقل مواد وتشطيب بسيط داخل موقع قريب.',employer:'شركة النور'},
+      {id:4,title:'سائق لنقل أدوات',cat:'سائق',salary:'500ج',distance:'5 كم',time:'اليوم 3م',desc:'نقل أدوات من المخزن إلى موقع العمل داخل نفس المنطقة.',employer:'ورشة السلام'},
+      {id:5,title:'نجار لتركيب باب',cat:'نجارة',salary:'700ج',distance:'3 كم',time:'الجمعة 1م',desc:'تركيب باب خشب وضبط المفصلات والقفل.',employer:'أحمد علي'}
+    ];
+    const workers = [
+      {name:'حسن محمود',skill:'كهربائي - خبرة 5 سنوات',rating:'4.9',avatar:'⚡'},
+      {name:'سيد إبراهيم',skill:'سباك - متاح اليوم',rating:'4.8',avatar:'🔧'},
+      {name:'علي سالم',skill:'نجار - تركيب وصيانة',rating:'4.7',avatar:'🪚'},
+      {name:'محمد فتحي',skill:'عامل بناء - يوميات',rating:'4.6',avatar:'🧱'},
+      {name:'كريم عادل',skill:'سائق - نقل خفيف',rating:'4.8',avatar:'🚚'}
+    ];
+    let role = localStorage.getItem('forca_role') || 'worker';
+    let jobs = JSON.parse(localStorage.getItem('forca_jobs') || 'null') || initialJobs;
+    let selectedRating = 0;
+
+    function init(){
+      document.querySelectorAll('.role').forEach(el=>{
+        el.classList.toggle('active', el.dataset.role===role);
+        el.onclick=()=>{role=el.dataset.role;document.querySelectorAll('.role').forEach(r=>r.classList.remove('active'));el.classList.add('active');updateRoleUI();};
+      });
+      updateRoleUI(); renderJobs(); renderAllJobs(); renderWorkers();
+    }
+    function startApp(){localStorage.setItem('forca_role',role);document.getElementById('onboarding').classList.add('hidden');document.getElementById('backBtn').classList.remove('hidden');go('home',document.querySelector('.tab'));toast(role==='worker'?'أهلًا بالعامل 👷':'أهلًا بصاحب العمل 🏢');updateRoleUI();}
+    function backToChoose(){document.getElementById('onboarding').classList.remove('hidden');document.getElementById('backBtn').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});toast('ارجع لاختيار نوع الحساب');}
+    function updateRoleUI(){
+      const isWorker = role==='worker';
+      document.getElementById('rolePill').textContent = isWorker?'👷 عامل':'🏢 صاحب عمل';
+      document.getElementById('workerHomeCard').classList.toggle('hidden', !isWorker);
+      document.getElementById('employerHomeCard').classList.toggle('hidden', isWorker);
+      document.getElementById('profileBadge').textContent = isWorker?'👷 عامل':'🏢 صاحب عمل';
+      document.getElementById('profileAvatar').textContent = isWorker?'👷':'🏢';
+      document.getElementById('profileName').textContent = isWorker?'أحمد محمد':'شركة النور للمقاولات';
+      document.getElementById('profileSkills').textContent = isWorker?'كهرباء - سباكة - أعمال يومية':'نشر وظائف - اختيار عمال - تقييمات';
+    }
+    function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');if(id==='jobs')renderAllJobs();}
+    function jobHTML(j){
+      return `<div class="job"><div class="job-head"><div><h4>${j.title}</h4><div class="stars">★★★★★ 4.8</div></div><span class="salary">${j.salary}</span></div><div class="meta"><span class="chip green">${j.cat}</span><span class="chip">📍 ${j.distance}</span><span class="chip blue">⏰ ${j.time}</span></div><p>${j.desc}</p><div class="job-actions"><button class="btn ghost" onclick="openJob(${j.id})">التفاصيل</button><button class="btn" onclick="applyJob(${j.id})">تقديم</button></div></div>`
+    }
+    function renderJobs(){
+      const filter = document.getElementById('categoryFilter')?.value || 'all';
+      const list = jobs.filter(j=>filter==='all'||j.cat===filter);
+      document.getElementById('jobCount').textContent = `${list.length} وظائف`;
+      document.getElementById('jobsList').innerHTML = list.map(jobHTML).join('') || '<div class="empty">لا توجد وظائف في هذه الفئة حاليًا</div>';
+    }
+    function renderAllJobs(){document.getElementById('allJobsList').innerHTML = jobs.map(jobHTML).join('');}
+    function renderWorkers(){
+      document.getElementById('workersList').innerHTML = workers.map(w=>`<div class="worker"><div class="avatar">${w.avatar}</div><div style="flex:1"><h4>${w.name}</h4><small>${w.skill}</small><div class="stars">★★★★★ ${w.rating}</div></div><button class="btn ghost" style="width:auto;padding:10px 12px" onclick="toast('تم فتح الشات مع ${w.name}')">شات</button></div>`).join('');
+    }
+    function openJob(id){
+      const j = jobs.find(x=>x.id===id);
+      document.getElementById('modalTitle').textContent = j.title;
+      document.getElementById('modalBody').innerHTML = `<div class="meta"><span class="chip green">${j.cat}</span><span class="chip">📍 ${j.distance}</span><span class="chip blue">⏰ ${j.time}</span><span class="salary">${j.salary}</span></div><p style="line-height:1.8;color:#475569">${j.desc}</p><div class="worker"><div class="avatar">🏢</div><div><h4>${j.employer}</h4><small>صاحب العمل • تقييم 4.8</small><div class="stars">★★★★★</div></div></div><button class="btn" onclick="applyJob(${id});closeModal('jobModal')">تقديم على الوظيفة</button><button class="btn secondary" onclick="goToChat();closeModal('jobModal')">فتح الشات</button>`;
+      openModal('jobModal');
+    }
+    function applyJob(id){const j=jobs.find(x=>x.id===id);toast(`تم التقديم على: ${j.title}`);setTimeout(()=>openModal('ratingModal'),600)}
+    function postJob(){
+      const title=document.getElementById('jobTitle').value.trim();
+      const cat=document.getElementById('jobCategory').value;
+      const salary=document.getElementById('jobSalary').value.trim()||'حسب الاتفاق';
+      const distance=document.getElementById('jobDistance').value.trim()||'قريب';
+      const time=document.getElementById('jobTime').value.trim()||'اليوم';
+      const desc=document.getElementById('jobDesc').value.trim()||'تفاصيل الوظيفة سيتم توضيحها في الشات.';
+      if(!title){toast('اكتب عنوان الوظيفة أولًا');return}
+      jobs.unshift({id:Date.now(),title,cat,salary,distance,time,desc,employer:'أنت'});
+      localStorage.setItem('forca_jobs',JSON.stringify(jobs));
+      ['jobTitle','jobSalary','jobDistance','jobTime','jobDesc'].forEach(id=>document.getElementById(id).value='');
+      renderJobs();renderAllJobs();toast('تم نشر الوظيفة بنجاح');
+    }
+    function goToChat(){document.querySelectorAll('.tab')[3].click();}
+    function sendMsg(){const inp=document.getElementById('chatInput');const val=inp.value.trim();if(!val)return;const box=document.getElementById('chatBox');box.insertAdjacentHTML('beforeend',`<div class="msg me">${val}</div>`);inp.value='';box.scrollTop=box.scrollHeight;setTimeout(()=>{box.insertAdjacentHTML('beforeend','<div class="msg other">تمام، هراجع التفاصيل وأرد عليك فورًا.</div>');box.scrollTop=box.scrollHeight;},500)}
+    function rate(n){selectedRating=n;document.querySelectorAll('#stars button').forEach((b,i)=>b.classList.toggle('active',i<n));}
+    function submitRating(){if(!selectedRating){toast('اختار عدد النجوم الأول');return}closeModal('ratingModal');toast(`تم حفظ تقييم ${selectedRating} نجوم`);selectedRating=0;document.querySelectorAll('#stars button').forEach(b=>b.classList.remove('active'))}
+    function openModal(id){document.getElementById(id).classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}
+    function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+    init();
+  </script>
+</body>
+</html>
